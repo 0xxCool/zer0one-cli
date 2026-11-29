@@ -7,8 +7,8 @@
  *   3. POST /api/render/jobs/<id>/presign-upload       → presigned R2 PUT URL
  *   4. PUT the file directly to R2 (single-shot, ≤5 GB)
  *   5. POST /api/render/jobs/<id>/submit                → state='queued'
- *   6. If --wait: poll /api/render/jobs (until job.state in terminal set),
- *      then TODO: download outputs (0.3).
+ *   6. If --wait: poll /api/render/jobs until the job reaches a terminal
+ *      state, then print the job page (outputs are downloaded there).
  */
 
 import { createReadStream } from "node:fs";
@@ -16,6 +16,12 @@ import { readFile, stat } from "node:fs/promises";
 import { basename } from "node:path";
 import { request } from "undici";
 import { api } from "../api.js";
+import { requireConfig } from "../config.js";
+
+async function jobBase(): Promise<string> {
+  const cfg = await requireConfig();
+  return cfg.baseUrl.replace(/\/$/, "");
+}
 
 export type RenderArgs = {
   path: string;
@@ -64,6 +70,10 @@ export async function renderCommand(args: RenderArgs) {
     process.exit(2);
   }
   const filename = basename(p);
+  if (!["png", "exr", "jpg"].includes(args.outputFormat)) {
+    console.error(`--output-format must be png, exr or jpg (got ${args.outputFormat})`);
+    process.exit(2);
+  }
   const [frameStart, frameEnd] = parseFrameRange(args.frames);
   const body = {
     gpuTier: args.tier,
@@ -114,7 +124,7 @@ export async function renderCommand(args: RenderArgs) {
   console.log("✓ submitted — state=queued");
 
   if (!args.wait) {
-    console.log(`\nWatch progress at https://app.zer0onelab.com/de/renders/${jobId}`);
+    console.log(`\nWatch progress at ${await jobBase()}/en/renders/${jobId}`);
     return;
   }
 
@@ -143,7 +153,7 @@ export async function renderCommand(args: RenderArgs) {
     if (TERMINAL_STATES.has(j.state)) {
       console.log(`\n${j.state === "done" ? "✓" : "✗"} job ${j.state} after ${elapsed}s`);
       if (j.state !== "done") process.exit(1);
-      console.log("\nDownload outputs from https://app.zer0onelab.com/de/renders/" + jobId);
+      console.log(`\nDownload outputs from ${await jobBase()}/en/renders/${jobId}`);
       return;
     }
     await new Promise((r) => setTimeout(r, 5000));

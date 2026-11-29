@@ -7,14 +7,19 @@
  *   3. POST /api/render/jobs/<id>/presign-upload       → presigned R2 PUT URL
  *   4. PUT the file directly to R2 (single-shot, ≤5 GB)
  *   5. POST /api/render/jobs/<id>/submit                → state='queued'
- *   6. If --wait: poll /api/render/jobs (until job.state in terminal set),
- *      then TODO: download outputs (0.3).
+ *   6. If --wait: poll /api/render/jobs until the job reaches a terminal
+ *      state, then print the job page (outputs are downloaded there).
  */
 import { createReadStream } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { basename } from "node:path";
 import { request } from "undici";
 import { api } from "../api.js";
+import { requireConfig } from "../config.js";
+async function jobBase() {
+    const cfg = await requireConfig();
+    return cfg.baseUrl.replace(/\/$/, "");
+}
 const TERMINAL_STATES = new Set(["done", "failed", "cancelled", "budget_exceeded"]);
 function parseFrameRange(s) {
     const m = /^(\d+)-(\d+)$/.exec(s);
@@ -49,6 +54,10 @@ export async function renderCommand(args) {
         process.exit(2);
     }
     const filename = basename(p);
+    if (!["png", "exr", "jpg"].includes(args.outputFormat)) {
+        console.error(`--output-format must be png, exr or jpg (got ${args.outputFormat})`);
+        process.exit(2);
+    }
     const [frameStart, frameEnd] = parseFrameRange(args.frames);
     const body = {
         gpuTier: args.tier,
@@ -81,7 +90,7 @@ export async function renderCommand(args) {
     await api(`/api/render/jobs/${jobId}/submit`, { method: "POST", body: {} });
     console.log("✓ submitted — state=queued");
     if (!args.wait) {
-        console.log(`\nWatch progress at https://app.zer0onelab.com/de/renders/${jobId}`);
+        console.log(`\nWatch progress at ${await jobBase()}/en/renders/${jobId}`);
         return;
     }
     // 6. Poll until terminal
@@ -109,7 +118,7 @@ export async function renderCommand(args) {
             console.log(`\n${j.state === "done" ? "✓" : "✗"} job ${j.state} after ${elapsed}s`);
             if (j.state !== "done")
                 process.exit(1);
-            console.log("\nDownload outputs from https://app.zer0onelab.com/de/renders/" + jobId);
+            console.log(`\nDownload outputs from ${await jobBase()}/en/renders/${jobId}`);
             return;
         }
         await new Promise((r) => setTimeout(r, 5000));

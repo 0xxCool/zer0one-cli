@@ -8,6 +8,11 @@ export type ApiOptions = {
     body?: unknown;
     timeoutMs?: number;
 };
+export declare class ApiError extends Error {
+    status: number;
+    code: string;
+    constructor(message: string, status: number, code: string);
+}
 export declare function api<T = unknown>(path: string, opts?: ApiOptions): Promise<T>;
 /**
  * Unauthenticated call — used by `zer0one login` if we ever add a

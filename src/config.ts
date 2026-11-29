@@ -52,7 +52,7 @@ export async function requireConfig(): Promise<CliConfig> {
     console.error(
       "No API key configured.  Run `zer0one login` first, or create a key at",
     );
-    console.error(`  ${DEFAULT_BASE_URL}/de/account`);
+    console.error(`  ${DEFAULT_BASE_URL}/en/account`);
     process.exit(2);
   }
   return cfg;

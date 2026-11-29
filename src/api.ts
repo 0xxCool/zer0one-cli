@@ -12,6 +12,16 @@ export type ApiOptions = {
   timeoutMs?: number;
 };
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public code: string,
+  ) {
+    super(message);
+  }
+}
+
 export async function api<T = unknown>(
   path: string,
   opts: ApiOptions = {},
@@ -35,13 +45,15 @@ export async function api<T = unknown>(
     const text = await res.body.text();
     if (res.statusCode >= 400) {
       let msg = `${method} ${path} failed with ${res.statusCode}`;
+      let code = "";
       try {
-        const parsed = JSON.parse(text) as { error?: string };
-        if (parsed.error) msg += `: ${parsed.error}`;
+        const parsed = JSON.parse(text) as { error?: string; errors?: string[] };
+        code = parsed.error ?? (parsed.errors ?? []).join(",");
+        if (code) msg += `: ${code}`;
       } catch {
         if (text) msg += `: ${text.slice(0, 200)}`;
       }
-      throw new Error(msg);
+      throw new ApiError(msg, res.statusCode, code);
     }
     if (!text) return {} as T;
     return JSON.parse(text) as T;

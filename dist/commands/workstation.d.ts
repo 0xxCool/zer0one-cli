@@ -1,13 +1,13 @@
 /**
- * `zer0one workstation <open|term>` — spawn / open / terminate the
- * caller's Cloud Workstation.
+ * `zer0one workstation <open|term>`
  *
- * `open`  — if no active row, spawn one; then print the branded URL.
- *           NOTE: the branded URL needs a session-scoped token that
- *           lives in the browser's sessionStorage, so the CLI can only
- *           print instructions to open it in the dashboard.  Direct
- *           CLI-to-workstation open lands with a device-code flow later.
- * `term`  — terminate the active workstation.
+ * `open` — start the caller's Cloud Workstation, or report that one is
+ *          already running. The workstation itself is opened from the
+ *          dashboard, which holds the session token it needs.
+ * `term` — the API does not accept API keys for stopping a workstation
+ *          yet, so this command only points to the dashboard. It never
+ *          calls the spawn endpoint (that would start a billable
+ *          workstation as a side effect).
  */
 export declare function workstationOpenCommand(opts: {
     tier: string;

@@ -18,7 +18,7 @@ const program = new Command();
 program
     .name("zer0one")
     .description("ZER0ONE Lab — Cinema Render + Cloud Workstation from your terminal")
-    .version("0.2.0");
+    .version("0.2.1");
 program
     .command("login")
     .description("save an API key so the CLI can auth")
@@ -37,17 +37,17 @@ program
     .option("--resolution <WxH>", "resolution, e.g. 1920x1080", "1920x1080")
     .option("--engine <engine>", "cycles | eevee", "cycles")
     .option("--samples <n>", "Cycles samples / EEVEE samples", "128")
-    .option("--output-format <fmt>", "png | exr | jpg | mp4_h264", "png")
-    .option("--max-budget <usd>", "hard cost cap in USD", "5")
-    .option("--wait", "block until finish + download output", false)
+    .option("--output-format <fmt>", "png | exr | jpg", "png")
+    .option("--max-budget <usd>", "cost limit in USD sent with the job", "5")
+    .option("--wait", "wait until the job finishes (download on the job page)", false)
     .action((path, opts) => renderCommand({ path, ...opts }));
 const ws = program.command("workstation").description("Cloud Workstation lifecycle");
 ws.command("open")
-    .description("spawn or open the caller's workstation")
+    .description("start your workstation (or report the running one)")
     .option("--tier <tier>", "GPU tier for a fresh spawn", "a4000")
     .action(workstationOpenCommand);
 ws.command("term")
-    .description("terminate the caller's workstation")
+    .description("show where to stop your workstation (dashboard)")
     .action(workstationTermCommand);
 program.parseAsync(process.argv).catch((e) => {
     console.error(e.message);

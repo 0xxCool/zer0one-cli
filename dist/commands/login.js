@@ -14,7 +14,7 @@ export async function loginCommand(opts) {
     const baseUrl = (opts.baseUrl ?? DEFAULT_BASE_URL).trim();
     if (!apiKey) {
         const rl = createInterface({ input: stdin, output: stdout });
-        console.log(`Create a key at ${baseUrl}/de/account → API-Keys section`);
+        console.log(`Create a key at ${baseUrl}/en/account → API-Keys section`);
         apiKey = (await rl.question("Paste your zo_live_… API key: ")).trim();
         rl.close();
     }

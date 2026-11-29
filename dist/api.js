@@ -4,6 +4,15 @@
  */
 import { request } from "undici";
 import { requireConfig } from "./config.js";
+export class ApiError extends Error {
+    status;
+    code;
+    constructor(message, status, code) {
+        super(message);
+        this.status = status;
+        this.code = code;
+    }
+}
 export async function api(path, opts = {}) {
     const cfg = await requireConfig();
     const url = `${cfg.baseUrl}${path}`;
@@ -24,16 +33,18 @@ export async function api(path, opts = {}) {
         const text = await res.body.text();
         if (res.statusCode >= 400) {
             let msg = `${method} ${path} failed with ${res.statusCode}`;
+            let code = "";
             try {
                 const parsed = JSON.parse(text);
-                if (parsed.error)
-                    msg += `: ${parsed.error}`;
+                code = parsed.error ?? (parsed.errors ?? []).join(",");
+                if (code)
+                    msg += `: ${code}`;
             }
             catch {
                 if (text)
                     msg += `: ${text.slice(0, 200)}`;
             }
-            throw new Error(msg);
+            throw new ApiError(msg, res.statusCode, code);
         }
         if (!text)
             return {};

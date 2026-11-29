@@ -7,8 +7,8 @@
  *   3. POST /api/render/jobs/<id>/presign-upload       → presigned R2 PUT URL
  *   4. PUT the file directly to R2 (single-shot, ≤5 GB)
  *   5. POST /api/render/jobs/<id>/submit                → state='queued'
- *   6. If --wait: poll /api/render/jobs (until job.state in terminal set),
- *      then TODO: download outputs (0.3).
+ *   6. If --wait: poll /api/render/jobs until the job reaches a terminal
+ *      state, then print the job page (outputs are downloaded there).
  */
 export type RenderArgs = {
     path: string;
