@@ -33,6 +33,7 @@ export type RenderArgs = {
   samples: string;
   outputFormat: string;
   maxBudget: string;
+  eeaOnly?: boolean;
   wait: boolean;
   out?: string;
 };
@@ -72,8 +73,8 @@ export async function renderCommand(args: RenderArgs) {
     process.exit(2);
   }
   const filename = basename(p);
-  if (!["png", "exr", "jpg"].includes(args.outputFormat)) {
-    console.error(`--output-format must be png, exr or jpg (got ${args.outputFormat})`);
+  if (!["png", "exr", "jpg", "mp4_h264"].includes(args.outputFormat)) {
+    console.error(`--output-format must be png, exr, jpg or mp4_h264 (got ${args.outputFormat})`);
     process.exit(2);
   }
   const [frameStart, frameEnd] = parseFrameRange(args.frames);
@@ -86,6 +87,7 @@ export async function renderCommand(args: RenderArgs) {
     samples: parseInt(args.samples, 10),
     outputFormat: args.outputFormat,
     maxBudgetCents: Math.round(parseFloat(args.maxBudget) * 100),
+    eeaOnly: Boolean(args.eeaOnly),
   };
 
   // 1. Validate .blend header

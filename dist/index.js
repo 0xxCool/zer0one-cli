@@ -22,7 +22,7 @@ const program = new Command();
 program
     .name("zer0one")
     .description("ZER0ONE Lab — Cinema Render + Cloud Workstation from your terminal")
-    .version("0.3.0");
+    .version("0.4.0");
 program
     .command("login")
     .description("save an API key so the CLI can auth")
@@ -41,7 +41,8 @@ program
     .option("--resolution <WxH>", "resolution, e.g. 1920x1080", "1920x1080")
     .option("--engine <engine>", "cycles | eevee", "cycles")
     .option("--samples <n>", "Cycles samples / EEVEE samples", "128")
-    .option("--output-format <fmt>", "png | exr | jpg", "png")
+    .option("--output-format <fmt>", "png | exr | jpg | mp4_h264", "png")
+    .option("--eea-only", "render only in EEA data centres (Pro)", false)
     .option("--max-budget <usd>", "cost limit in USD sent with the job", "5")
     .option("--wait", "wait until the job finishes, then download the outputs", false)
     .option("--out <dir>", "download directory for --wait (default ./<jobId>)")
@@ -75,6 +76,8 @@ const FRIENDLY = {
     estimate_exceeds_budget: "The cost estimate is above --max-budget. Raise --max-budget or reduce frames, resolution or samples.",
     unauthorized: "API key not accepted. Run `zer0one login` with a valid key.",
     not_cancellable_in_state: "This job can no longer be cancelled.",
+    pro_required_for_eea_only: "--eea-only needs ZER0ONE Lab Pro.",
+    pro_required_for_multi_gpu: "Multi-GPU rendering needs ZER0ONE Lab Pro.",
 };
 program.parseAsync(process.argv).catch((e) => {
     const code = e instanceof ApiError ? e.code : "";

@@ -19,6 +19,7 @@ export type RenderArgs = {
     samples: string;
     outputFormat: string;
     maxBudget: string;
+    eeaOnly?: boolean;
     wait: boolean;
     out?: string;
 };

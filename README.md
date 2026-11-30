@@ -40,7 +40,8 @@ You create API keys in your account at [app.zer0onelab.com](https://app.zer0onel
 | `--resolution` | `1920x1080` | Output resolution |
 | `--engine` | `cycles` | `cycles` or `eevee` |
 | `--samples` | `128` | Render samples |
-| `--output-format` | `png` | `png`, `exr` or `jpg` image sequence |
+| `--output-format` | `png` | `png` (16-bit), `jpg`, `exr` (multilayer with passes) image sequence, or `mp4_h264` (PNG frames + H.264 video at the scene's frame rate) |
+| `--eea-only` | off | Render only in data centres in the European Economic Area (Pro). Without it, EEA data centres are tried first anyway; the job page shows where it ran |
 | `--max-budget` | `5` | Cost limit in USD; a job whose estimate is higher is rejected, and it never costs more than this |
 | `--wait` | off | Waits until the job finishes, then downloads the outputs |
 | `--out` | `./<jobId>` | Download directory for `--wait` |
@@ -65,5 +66,6 @@ Built by [Michael Jajagin](https://www.linkedin.com/in/zer0one) at [ZER0ONE](htt
 ## Changelog
 
 - **0.3.0:** `status`, `download`, `cancel`, `workstation status`; `render --wait` downloads the outputs; `workstation term` terminates via the API; readable messages for missing credit and budget.
+- **0.4.0:** `--eea-only` (Pro); `--output-format mp4_h264`; clearer messages for Pro-only options.
 - **0.2.1:** `workstation term` no longer calls the start endpoint (it could start a new workstation by accident); `workstation open` recognises an already running workstation; `--output-format` limited to png, exr and jpg; corrected help texts and links.
 - **0.2.0:** Render submission with upload, `--wait` polling, workstation start.
