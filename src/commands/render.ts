@@ -8,7 +8,7 @@
  *   4. PUT the file directly to R2 (single-shot, ≤5 GB)
  *   5. POST /api/render/jobs/<id>/submit                → state='queued'
  *   6. If --wait: poll /api/render/jobs until the job reaches a terminal
- *      state, then print the job page (outputs are downloaded there).
+ *      state, then download the outputs (to --out, default ./<jobId>).
  */
 
 import { createReadStream } from "node:fs";
@@ -16,6 +16,7 @@ import { readFile, stat } from "node:fs/promises";
 import { basename } from "node:path";
 import { request } from "undici";
 import { api } from "../api.js";
+import { downloadOutputs } from "./jobs.js";
 import { requireConfig } from "../config.js";
 
 async function jobBase(): Promise<string> {
@@ -33,6 +34,7 @@ export type RenderArgs = {
   outputFormat: string;
   maxBudget: string;
   wait: boolean;
+  out?: string;
 };
 
 const TERMINAL_STATES = new Set(["done", "failed", "cancelled", "budget_exceeded"]);
@@ -153,7 +155,8 @@ export async function renderCommand(args: RenderArgs) {
     if (TERMINAL_STATES.has(j.state)) {
       console.log(`\n${j.state === "done" ? "✓" : "✗"} job ${j.state} after ${elapsed}s`);
       if (j.state !== "done") process.exit(1);
-      console.log(`\nDownload outputs from ${await jobBase()}/en/renders/${jobId}`);
+      console.log("\nDownloading outputs…");
+      await downloadOutputs(jobId, args.out ?? `./${jobId}`);
       return;
     }
     await new Promise((r) => setTimeout(r, 5000));

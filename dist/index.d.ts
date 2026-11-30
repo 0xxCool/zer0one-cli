@@ -7,6 +7,8 @@
  *   zer0one whoami
  *   zer0one render <path> [--tier ...] [--frames N-M] ...
  *   zer0one workstation open [--tier ...]
+ *   zer0one status <jobId> | download <jobId> | cancel <jobId>
+ *   zer0one workstation status
  *   zer0one workstation term
  */
 export {};
